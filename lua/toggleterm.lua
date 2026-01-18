@@ -73,10 +73,14 @@ end
 --- @param dir string?
 --- @param direction string?
 --- @param name string?
-local function toggle_nth_term(num, size, dir, direction, name)
+local function toggle_nth_term(num, size, dir, direction, name, open)
   local term = terms.get_or_create_term(num, dir, direction, name)
   ui.update_origin_window(term.window)
   term:toggle(size, direction)
+  open = open or false
+  if not open then
+    term:close()
+  end
   -- Save the terminal in view if it was last closed terminal.
   if not ui.find_open_windows() then ui.save_terminal_view({ term.id }, term.id) end
 end
@@ -265,9 +269,10 @@ function M.new_command(args)
     dir = { parsed.dir, "string", true },
     direction = { parsed.direction, "string", true },
     name = { parsed.name, "string", true },
+    open = { parsed.open, "boolean", true },
   })
   if parsed.size then parsed.size = tonumber(parsed.size) end
-  M.new(parsed.size, parsed.dir, parsed.direction, parsed.name)
+  M.new(parsed.size, parsed.dir, parsed.direction, parsed.name, parsed.open)
 end
 
 function M.toggle_command(args, count)
@@ -295,8 +300,8 @@ end
 --- @param dir string?
 --- @param direction string?
 --- @param name string?
-function M.new(size, dir, direction, name)
-  toggle_nth_term(terms.next_id(), size, dir, direction, name)
+function M.new(size, dir, direction, name, open)
+  toggle_nth_term(terms.next_id(), size, dir, direction, name, open)
 end
 
 --- If a count is provided we operate on the specific terminal buffer
